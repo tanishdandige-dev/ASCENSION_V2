@@ -1,0 +1,39 @@
+@keyframes fadeUp{
+
+from{
+
+opacity:0;
+transform:translateY(20px);
+
+}
+
+to{
+
+opacity:1;
+transform:translateY(0);
+
+}
+
+}
+
+@keyframes glow{
+
+0%{
+
+box-shadow:0 0 10px rgba(0,209,255,.2);
+
+}
+
+50%{
+
+box-shadow:0 0 30px rgba(0,209,255,.5);
+
+}
+
+100%{
+
+box-shadow:0 0 10px rgba(0,209,255,.2);
+
+}
+
+}
