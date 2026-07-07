@@ -4,6 +4,8 @@ export default function MissionCard({
 
   title,
 
+  description,
+
   xp,
 
   completed,
@@ -14,29 +16,30 @@ export default function MissionCard({
 
   return (
 
-    <div className="mission-card">
+    <div
+      className={`mission-card ${completed ? "completed" : ""}`}
+      onClick={() => onToggle(id)}
+    >
 
       <div className="mission-left">
 
-        <input
+        <div className="mission-checkbox">
+          {completed ? "✓" : ""}
+        </div>
 
-          type="checkbox"
+        <div className="mission-info">
 
-          checked={completed}
+          <h3>{title}</h3>
 
-          onChange={() => onToggle(id)}
+          <p>{description}</p>
 
-        />
-
-        <span>{title}</span>
+        </div>
 
       </div>
 
-      <strong>
-
+      <div className="mission-xp">
         +{xp} XP
-
-      </strong>
+      </div>
 
     </div>
 

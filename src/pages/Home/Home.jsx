@@ -3,19 +3,21 @@ import Card from "../../components/ui/Card";
 import Container from "../../components/layout/Container";
 import Stat from "../../components/ui/Stat";
 import MissionCard from "../../components/ui/MissionCard";
-
+import ProgressBar from "../../components/ui/ProgressBar";
 import { getGreeting } from "../../utils/greeting";
 import useAscension from "../../hooks/useAscension";
 
-export default function Home() {
+export default function Home({ enterSystem }) {
 
-  const {
-    missions,
-    xp,
-    level,
-    rank,
-    toggleMission,
-  } = useAscension();
+const {
+  missions,
+  xp,
+  level,
+  rank,
+  maxXp,
+  toggleMission,
+  resetProgress,
+} = useAscension();
 
   return (
     <Container>
@@ -39,34 +41,28 @@ export default function Home() {
           <div className="stats">
             <Stat title="LEVEL" value={level} />
             <Stat title="RANK" value={rank} />
-            <Stat title="XP" value={`${xp} / 100`} />
+            <Stat title="XP" value={`${xp} / 500`} />
           </div>
-
+          <ProgressBar
+            value={xp}
+           max={maxXp}
+           />
+<p className="xp-percentage">
+  {Math.round((xp / maxXp) * 100)}% Complete
+</p>
           <div className="divider"></div>
 
-          <h2>Today's Missions</h2>
+          <Button onClick={enterSystem}>
 
-          <div className="missions">
+  INITIALIZE
 
-            {missions.map((mission) => (
-
-              <MissionCard
-                key={mission.id}
-                id={mission.id}
-                title={mission.title}
-                xp={mission.xp}
-                completed={mission.completed}
-                onToggle={toggleMission}
-              />
-
-            ))}
-
-          </div>
-
-          <Button>
-            ENTER SYSTEM
-          </Button>
-
+</Button>
+<button
+  className="reset-button"
+  onClick={resetProgress}
+>
+  RESET PROGRESS
+</button>
         </div>
       </Card>
     </Container>

@@ -1,15 +1,41 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import initialMissions from "../data/missions";
+
+const XP_PER_LEVEL = 500;
+
+function getRank(level) {
+  if (level >= 25) return "Legend";
+  if (level >= 20) return "Master";
+  if (level >= 15) return "Elite";
+  if (level >= 10) return "Veteran";
+  if (level >= 5) return "Explorer";
+  return "Civilian";
+}
 
 export default function useAscension() {
 
-  const [missions, setMissions] = useState(initialMissions);
+  const saved = JSON.parse(localStorage.getItem("ascension"));
 
-  const [xp, setXp] = useState(0);
+  const [missions, setMissions] = useState(
+    saved?.missions || initialMissions
+  );
 
-  const level = 1;
+  const [xp, setXp] = useState(saved?.xp || 0);
 
-  const rank = "Civilian";
+  const [level, setLevel] = useState(saved?.level || 1);
+
+  useEffect(() => {
+
+    localStorage.setItem(
+      "ascension",
+      JSON.stringify({
+        missions,
+        xp,
+        level,
+      })
+    );
+
+  }, [missions, xp, level]);
 
   function toggleMission(id) {
 
@@ -18,16 +44,46 @@ export default function useAscension() {
 
         if (mission.id !== id) return mission;
 
-        if (mission.completed) return mission;
+        let newXp = xp;
 
-        setXp((current) => current + mission.xp);
+        if (!mission.completed) {
+          newXp += mission.xp;
+        } else {
+          newXp -= mission.xp;
+        }
+
+        newXp = Math.max(0, newXp);
+
+        let newLevel = level;
+
+        while (newXp >= XP_PER_LEVEL) {
+          newXp -= XP_PER_LEVEL;
+          newLevel++;
+        }
+
+        setXp(newXp);
+        setLevel(newLevel);
 
         return {
           ...mission,
-          completed: true,
+          completed: !mission.completed,
         };
+
       })
     );
+
+  }
+
+  function resetProgress() {
+
+    localStorage.removeItem("ascension");
+
+    setMissions(initialMissions);
+
+    setXp(0);
+
+    setLevel(1);
+
   }
 
   return {
@@ -38,9 +94,13 @@ export default function useAscension() {
 
     level,
 
-    rank,
+    rank: getRank(level),
+
+    maxXp: XP_PER_LEVEL,
 
     toggleMission,
+
+    resetProgress,
 
   };
 
